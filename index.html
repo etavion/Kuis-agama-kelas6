@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<title>Kuis Agama Kelas 5-6</title>
+<style>
+ body { font-family: Arial, sans-serif; padding: 20px; }
+ .soal { margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; }
+ .btn { padding: 10px 15px; background: green; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+ .hasil { margin-top: 20px; padding: 15px; background: #eef; border-radius: 8px; }
+ .pembahasan { margin-top: 10px; background: #f9f9f9; padding: 10px; border-left: 4px solid blue; }
+</style>
+</head>
+<body>
+<h2>Kuis Agama Islam Kelas 5-6</h2>
+<p>Waktu tersisa: <span id="timer">20:00</span></p>
+<hr>
+<div id="kuis"></div>
+<button class="btn" onclick="selesai()">Selesai</button>
+<div id="hasil"></div>
+
+<script>
+const soalData = [
+  {t:"Khalifah pertama setelah Nabi Muhammad SAW adalah ...",o:["Umar bin Khattab","Abu Bakar Ash-Shiddiq","Ali bin Abi Thalib"],k:1,p:"Abu Bakar adalah khalifah pertama."},
+  {t:"Sikap terpuji dari Abu Bakar adalah ...",o:["Pemarah","Tegar dan jujur","Sombong"],k:1,p:"Abu Bakar terkenal jujur dan tegar."},
+  {t:"Makanan halal adalah ...",o:["Diperoleh menipu","Baik dan diizinkan Allah","Membahayakan tubuh"],k:1,p:"Halal adalah yang baik dan diizinkan Allah."},
+  {t:"Contoh makanan haram adalah ...",o:["Ayam","Daging babi","Ikan"],k:1,p:"Daging babi adalah haram."},
+  {t:"Surah An-Nisa banyak membahas tentang ...",o:["Puasa","Keadilan dan aturan masyarakat","Perang"],k:1,p:"Surah An-Nisa membahas keadilan dan sosial."},
+  {t:"As-Samad artinya ...",o:["Maha Kekal","Tempat bergantung segala sesuatu","Maha Kuat"],k:1,p:"As-Samad berarti tempat bergantung segala sesuatu."},
+  {t:"Al-Muqtadir artinya ...",o:["Maha Menguasai","Maha Mendengar","Maha Memberi"],k:0,p:"Al-Muqtadir berarti Maha Menguasai."},
+  {t:"Al-Muqaddim artinya ...",o:["Maha Mengakhirkan","Maha Mendahulukan","Maha Menghidupkan"],k:1,p:"Al-Muqaddim berarti Maha Mendahulukan."},
+  {t:"Al-Baqi artinya ...",o:["Maha Kekal","Maha Adil","Maha Menundukkan"],k:0,p:"Al-Baqi berarti Yang Maha Kekal."},
+  {t:"Perbedaan pendapat harus disikapi dengan ...",o:["Marah","Saling menghormati","Memaksa pendapat sendiri"],k:1,p:"Saling menghormati perbedaan."},
+  {t:"Contoh sikap menghadapi perbedaan pendapat adalah ...",o:["Bertengkar","Mendengarkan teman","Tidak mau musyawarah"],k:1,p:"Sikap terbaik adalah mendengarkan."},
+  {t:"Qada berarti ...",o:["Usaha manusia","Ketentuan Allah di masa lalu","Ramalan masa depan"],k:1,p:"Qada adalah ketentuan Allah masa lalu."},
+  {t:"Qadar berarti ...",o:["Takdir sesuai ukuran Allah","Kejadian acak","Perbuatan manusia"],k:0,p:"Qadar adalah ketetapan sesuai ukuran Allah."},
+  {t:"Hadis tentang keragaman mengajarkan bahwa ...",o:["Perbedaan itu rahmat","Harus sama semua","Tidak boleh berbeda"],k:0,p:"Perbedaan adalah rahmat."},
+  {t:"Sikap beriman kepada qada dan qadar adalah ...",o:["Putus asa","Berusaha lalu tawakal","Menyalahkan takdir"],k:1,p:"Berusaha lalu tawakal adalah sikap benar."}
+];
+
+const savedAnswers = JSON.parse(localStorage.getItem("jawabanKuis56") || "{}");
+
+let html="";
+soalData.forEach((s,i)=>{
+ html+=`<div class='soal'><b>${i+1}. ${s.t}</b><br>`;
+ s.o.forEach((pil,j)=>{
+ let ch = savedAnswers[i]==j?"checked":"";
+ html+=`<label><input type='radio' name='soal${i}' value='${j}' ${ch} onchange='simpan(${i},${j})'> ${pil}</label><br>`;
+ });
+ html+=`</div>`;
+});
+document.getElementById("kuis").innerHTML = html;
+
+function simpan(i,j){
+ savedAnswers[i]=j;
+ localStorage.setItem("jawabanKuis56",JSON.stringify(savedAnswers));
+}
+
+let waktu=20*60;
+setInterval(()=>{
+ let m=Math.floor(waktu/60),s=waktu%60;
+ document.getElementById("timer").textContent=`${m}:${s<10?"0"+s:s}`;
+ if(waktu>0) waktu--; else selesai();
+},1000);
+
+function selesai(){
+ let benar=0;
+ let pemb="<h3>Pembahasan:</h3>";
+ soalData.forEach((s,i)=>{
+ let jw=savedAnswers[i];
+ if(jw==s.k) benar++;
+ pemb+=`<div class='pembahasan'><b>${i+1}. ${s.t}</b><br>Jawaban benar: <b>${s.o[s.k]}</b><br>${s.p}</div>`;
+ });
+ let nilai=Math.round((benar/soalData.length)*100);
+ document.getElementById("hasil").innerHTML=`<div class='hasil'><h2>Nilai: ${nilai}</h2>Benar: ${benar} dari ${soalData.length}<br>${pemb}</div>`;
+}
+</script>
+</body>
+</html>
